@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import { semesters } from '../matfyz';
+
+const newestFirst = [...semesters].sort((a, b) => b.number - a.number);
+---
+
+<Base title="MatFyz" description="Rozcestník ke studiu na MatFyzu: předměty a studijní materiály." noindex>
+  <main class="page matfyz">
+    <h1 class="gradient-text">MatFyz</h1>
+
+    {newestFirst.map((semester) => (
+      <section class="semester" id={`semestr-${semester.number}`} aria-labelledby={`semestr-${semester.number}-title`}>
+        <header class="semester-head">
+          <h2 id={`semestr-${semester.number}-title`}>{semester.number}. semestr</h2>
+          <p class="term">{semester.term}</p>
+        </header>
+
+        <div>
+          <p class="intro">{semester.intro}</p>
+
+          <ul class="subjects">
+            {semester.subjects.map((subject) => (
+              <li class="subject">
+                <h3>{subject.title}</h3>
+                <p class="teacher">{subject.teacher}</p>
+                <div class="links">
+                  {subject.materials.map((material) => <a class="material" href={material.url}>{material.title}</a>)}
+                  <a class="official" href={subject.url} aria-label={`Stránka předmětu: ${subject.title}`}>Stránka předmětu</a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))}
+  </main>
+</Base>
+
+<style>
+  .matfyz {
+    padding-block: clamp(3rem, 9vw, 6rem);
+  }
+  h1 {
+    width: fit-content;
+    padding-bottom: 0.12em;
+    font-size: clamp(4rem, 17vw, 10rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+  }
+
+  .semester {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: clamp(2.5rem, 7vw, 5rem);
+    scroll-margin-top: 2rem;
+  }
+  h2 {
+    font-size: clamp(1.9rem, 5vw, 2.5rem);
+  }
+  .term {
+    margin: 0.5rem 0 0;
+    color: var(--muted);
+  }
+  .intro {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--muted);
+  }
+  @media (min-width: 52rem) {
+    .semester {
+      grid-template-columns: 16rem 1fr;
+      gap: 3rem;
+    }
+    .semester-head {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+    }
+  }
+
+  .subjects {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+  }
+  .subject {
+    padding-block: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  h3 {
+    font-size: clamp(1.4rem, 4vw, 1.85rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .teacher {
+    margin: 0.5rem 0 1.5rem;
+    color: var(--muted);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .material {
+    padding: 0.75rem 1.1rem;
+    border-radius: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--bg);
+    background: var(--cyan);
+    transition: background 200ms;
+  }
+  .material:hover {
+    background: var(--fg);
+  }
+  .material:focus-visible {
+    border-radius: 1rem;
+  }
+  .official {
+    padding-block: 0.75rem;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.3em;
+  }
+  .official:hover {
+    text-decoration-color: currentColor;
+  }
+</style>
