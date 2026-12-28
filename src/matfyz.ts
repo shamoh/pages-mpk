@@ -24,6 +24,68 @@ interface Semester {
   subjects: Subject[];
 }
 
+interface GeneralLink {
+  title: string;
+  url: string;
+  /** one short sentence, only when the title does not say enough */
+  description?: string;
+}
+
+/** Several short links on one line, e.g. "Menzy: Troja · Albertov". */
+interface GeneralLinkRow {
+  title: string;
+  links: GeneralLink[];
+}
+
+interface GeneralLinkGroup {
+  title: string;
+  links: (GeneralLink | GeneralLinkRow)[];
+}
+
+/** The side panel: general links that do not belong to a single semester, in groups. */
+export const generalLinkGroups: GeneralLinkGroup[] = [
+  {
+    title: 'Studium',
+    links: [
+      { title: 'SIS', url: 'https://is.cuni.cz/studium/', description: 'Zápis předmětů, rozvrh, zkoušky.' },
+      { title: 'Moodle UK', url: 'https://dl1.cuni.cz/' },
+      { title: 'Harmonogram roku', url: 'https://www.mff.cuni.cz/studium/obecne/harm.htm' },
+      { title: 'Knihovna MFF UK', url: 'https://www.mff.cuni.cz/cs/knihovna' },
+      {
+        title: 'Matfyz Wiki',
+        url: 'https://wiki.matfyz.cz/',
+        description: 'Od studentů pro studenty: předměty, státnice, tipy pro prváky.',
+      },
+    ],
+  },
+  {
+    title: 'Život na fakultě',
+    links: [
+      {
+        title: 'Matfyzák',
+        url: 'https://matfyzak.cz/wp/',
+        description: 'Spolek studentů a přátel MFF UK: ples, šifrovačka a další akce.',
+      },
+      {
+        title: 'Menzy',
+        links: [
+          { title: 'Troja', url: 'https://kam-septim-fe.is.cuni.cz/menu?canteen=17&view=week' },
+          { title: 'Albertov', url: 'https://kam-septim-fe.is.cuni.cz/menu?canteen=12&view=week' },
+          { title: 'všechny', url: 'https://kam.cuni.cz/KAM-361.html' },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Nástroje',
+    links: [
+      { title: 'WolframAlpha', url: 'https://www.wolframalpha.com/' },
+      { title: 'Overleaf', url: 'https://www.overleaf.com/' },
+      { title: 'Dokumentace Pythonu', url: 'https://docs.python.org/3/' },
+    ],
+  },
+];
+
 /** One semester = one chapter; the page always shows the newest one first. */
 export const semesters: Semester[] = [
   {

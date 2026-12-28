@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { semesters } from '../matfyz';
+import { generalLinkGroups, semesters } from '../matfyz';
 
 const newestFirst = [...semesters].sort((a, b) => b.number - a.number);
 ---
@@ -8,37 +8,86 @@ const newestFirst = [...semesters].sort((a, b) => b.number - a.number);
 <Base title="MatFyz" description="Rozcestník ke studiu na MatFyzu: předměty a studijní materiály." noindex>
   <main class="page matfyz">
     <h1 class="gradient-text">MatFyz</h1>
+    <a class="jump-to-panel" href="#odkazy">Zajímavé odkazy <span aria-hidden="true">↓</span></a>
 
-    {newestFirst.map((semester) => (
-      <section class="semester" id={`semestr-${semester.number}`} aria-labelledby={`semestr-${semester.number}-title`}>
-        <header class="semester-head">
-          <h2 id={`semestr-${semester.number}-title`}>{semester.number}. semestr</h2>
-          <p class="term">{semester.term}</p>
-        </header>
+    <div class="layout">
+      <div class="semesters">
+        {newestFirst.map((semester) => (
+          <section class="semester" id={`semestr-${semester.number}`} aria-labelledby={`semestr-${semester.number}-title`}>
+            <header class="semester-head">
+              <h2 id={`semestr-${semester.number}-title`}>{semester.number}. semestr</h2>
+              <p class="term">{semester.term}</p>
+            </header>
 
-        <div>
-          <p class="intro">{semester.intro}</p>
+            <div>
+              <p class="intro">{semester.intro}</p>
 
-          <ul class="subjects">
-            {semester.subjects.map((subject) => (
-              <li class="subject">
-                <h3>{subject.title}</h3>
-                <p class="teacher">{subject.teacher}</p>
-                <div class="links">
-                  {subject.materials.map((material) => <a class="material" href={material.url}>{material.title}</a>)}
-                  <a class="official" href={subject.url} aria-label={`Stránka předmětu: ${subject.title}`}>Stránka předmětu</a>
-                </div>
-              </li>
-            ))}
-          </ul>
+              <ul class="subjects">
+                {semester.subjects.map((subject) => (
+                  <li class="subject">
+                    <h3>{subject.title}</h3>
+                    <p class="teacher">{subject.teacher}</p>
+                    <div class="links">
+                      {subject.materials.map((material) => <a class="material" href={material.url}>{material.title}</a>)}
+                      <a class="official" href={subject.url} aria-label={`Stránka předmětu: ${subject.title}`}>Stránka předmětu</a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <aside class="panel" id="odkazy" aria-labelledby="panel-title">
+        <h2 id="panel-title">Zajímavé odkazy</h2>
+        <div class="link-groups">
+          {generalLinkGroups.map((group) => (
+            <section>
+              <h3>{group.title}</h3>
+              <ul>
+                {group.links.map((item) =>
+                  'links' in item ? (
+                    <li class="link-row">
+                      <span>{item.title}:</span>
+                      {item.links.map((link) => <a href={link.url}>{link.title}</a>)}
+                    </li>
+                  ) : (
+                    <li>
+                      <a href={item.url}>{item.title}</a>
+                      {item.description && <p>{item.description}</p>}
+                    </li>
+                  )
+                )}
+              </ul>
+            </section>
+          ))}
         </div>
-      </section>
-    ))}
+      </aside>
+    </div>
   </main>
 </Base>
 
+<script>
+  // A sticky panel taller than the window would hide its end, so it sticks only when it fits.
+  const panel = document.querySelector<HTMLElement>('.panel');
+
+  if (panel) {
+    const updatePanelFitsWindow = () => {
+      const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const verticalMargins = (2 + 1) * rootFontSize; // 2rem above (`top` in the styles), 1rem below
+
+      panel.classList.toggle('fits-window', panel.offsetHeight + verticalMargins <= window.innerHeight);
+    };
+
+    new ResizeObserver(updatePanelFitsWindow).observe(panel);
+    window.addEventListener('resize', updatePanelFitsWindow);
+  }
+</script>
+
 <style>
   .matfyz {
+    --page: 90rem;
     padding-block: clamp(3rem, 9vw, 6rem);
   }
   h1 {
@@ -49,13 +98,47 @@ const newestFirst = [...semesters].sort((a, b) => b.number - a.number);
     letter-spacing: -0.05em;
   }
 
+  .jump-to-panel {
+    display: inline-block;
+    margin-top: 1rem;
+    padding-block: 0.5rem;
+    color: var(--cyan);
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+  }
+
+  .layout,
+  .semesters {
+    display: grid;
+    gap: clamp(2.5rem, 7vw, 5rem);
+  }
+  .layout {
+    margin-top: clamp(2.5rem, 7vw, 5rem);
+  }
+  @media (min-width: 76rem) {
+    .jump-to-panel {
+      display: none;
+    }
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: 4rem;
+    }
+    .panel {
+      align-self: start;
+    }
+    /* set by the script below, only when the whole panel fits into the window */
+    .panel.fits-window {
+      position: sticky;
+      top: 2rem;
+    }
+  }
+
   .semester {
     display: grid;
     gap: 1.5rem;
-    margin-top: clamp(2.5rem, 7vw, 5rem);
     scroll-margin-top: 2rem;
   }
-  h2 {
+  .semester h2 {
     font-size: clamp(1.9rem, 5vw, 2.5rem);
   }
   .term {
@@ -88,7 +171,7 @@ const newestFirst = [...semesters].sort((a, b) => b.number - a.number);
     padding-block: 2rem;
     border-top: 1px solid var(--line);
   }
-  h3 {
+  .subject h3 {
     font-size: clamp(1.4rem, 4vw, 1.85rem);
     line-height: 1.15;
     text-wrap: balance;
@@ -126,5 +209,80 @@ const newestFirst = [...semesters].sort((a, b) => b.number - a.number);
   }
   .official:hover {
     text-decoration-color: currentColor;
+  }
+
+  .panel {
+    scroll-margin-top: 1rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--card);
+  }
+  .panel h2 {
+    font-size: 1.4rem;
+  }
+  .link-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.5rem 2rem;
+    margin-top: 1.25rem;
+  }
+  .link-groups section {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .panel h3 {
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+  }
+  .panel ul {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+  .panel a {
+    font-weight: 600;
+    color: var(--cyan);
+    text-underline-offset: 0.3em;
+  }
+  .panel a:hover {
+    color: var(--fg);
+  }
+  .link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+  .panel li p {
+    margin: 0.1rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* the side panel is denser, so that it fits (and sticks) in smaller laptop windows too;
+     below the semesters it keeps the larger gaps, which are easier to tap */
+  @media (min-width: 76rem) {
+    .panel {
+      padding: 1.1rem 1.5rem;
+      line-height: 1.35;
+    }
+    .link-groups {
+      gap: 0.8rem;
+      margin-top: 0.8rem;
+    }
+    .link-groups section {
+      padding-top: 0.8rem;
+    }
+    .panel ul {
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .panel li p {
+      font-size: 0.875rem;
+      line-height: 1.35;
+    }
   }
 </style>

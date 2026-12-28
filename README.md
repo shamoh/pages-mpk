@@ -25,6 +25,8 @@ Odkaz se na webu ukáže, jakmile u něj vyplníš `url`.
 Rozcestník ke studiu je na `/matfyz/`. Nevede na něj žádný odkaz a vyhledávače ho nemají ukazovat, ale kdo zná adresu,
 ten ho otevře: **nepatří tam nic soukromého**. Semestry, předměty a odkazy jsou v [`src/matfyz.ts`](src/matfyz.ts).
 Nový předmět nebo semestr přidáš zkopírováním existujícího bloku `{ … }`; nejnovější semestr je na webu vždy nahoře.
+Obecné odkazy mimo semestry (postranní panel „Zajímavé odkazy“) jsou ve stejném souboru
+v `generalLinkGroups`, rozdělené do skupin.
 
 ## Když se něco pokazí
 
@@ -48,7 +50,7 @@ src/site.ts               texty a odkazy
 src/content/uspechy/      úspěchy, jeden soubor = jeden úspěch (_vzor.md je vzor)
 src/content.config.ts     co může úspěch obsahovat
 src/pages/index.astro     úvodní stránka
-src/matfyz.ts             semestry a předměty na /matfyz/
+src/matfyz.ts             semestry, předměty a obecné odkazy na /matfyz/
 src/pages/matfyz.astro    stránka MatFyz
 src/components/Orbits.astro  animované pozadí
 src/styles/global.css     barvy a písma
